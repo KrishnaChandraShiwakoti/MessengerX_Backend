@@ -11,7 +11,8 @@ const UserModalSchema: Schema = new Schema<IUser>({
   phoneNumber: { type: String, required: true, unique: true },
   bio: { type: String, required: true },
   profilePicture: { type: string },
-  status: { type: String, enum: ["active", "unactive"], default: "active" },
+  status: { type: String, enum: ["online", "offline"], default: "online" },
+  lastSeen: { type: Date, default: new Date() },
 });
 
 export default mongoose.model<IUser>("User", UserModalSchema);

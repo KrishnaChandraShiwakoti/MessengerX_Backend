@@ -5,7 +5,8 @@ export const UserSchema = z.object({
   phoneNumber: z.string().regex(/^\d{10}/),
   bio: z.string,
   profilePicture: z.string,
-  status: z.enum(["active", "unactive"]).default("active"),
+  status: z.enum(["online", "offline"]).default("online"),
+  lastSeen: z.date().default(new Date()),
 });
 
 export type UserType = z.infer<typeof UserSchema>;
