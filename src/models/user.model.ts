@@ -1,0 +1,17 @@
+import mongoose, { Schema } from "mongoose";
+import { UserType } from "../types/user.type";
+import { string } from "zod";
+
+export interface IUser extends UserType, Document {
+  _id: mongoose.Types.ObjectId;
+}
+
+const UserModalSchema: Schema = new Schema<IUser>({
+  fullName: { type: String, required: true },
+  phoneNumber: { type: String, required: true, unique: true },
+  bio: { type: String, required: true },
+  profilePicture: { type: string },
+  status: { type: String, enum: ["active", "unactive"], default: "active" },
+});
+
+export default mongoose.model<IUser>("User", UserModalSchema);
