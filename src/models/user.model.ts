@@ -9,8 +9,9 @@ export interface IUser extends UserType, Document {
 const UserModalSchema: Schema = new Schema<IUser>({
   fullName: { type: String, required: true },
   phoneNumber: { type: String, required: true, unique: true },
-  bio: { type: String, required: true },
-  profilePicture: { type: string },
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  profilePicture: { type: String, optional: true },
   status: { type: String, enum: ["online", "offline"], default: "online" },
   lastSeen: { type: Date, default: new Date() },
 });
