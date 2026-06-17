@@ -1,10 +1,18 @@
 import { Router } from "express";
 import { UserController } from "../controllers/user.controller";
+import { authorizedMiddleware } from "../middleware/authorized.middleware";
+import { uploads } from "../middleware/upload.middleware";
 
 const userController = new UserController();
 const router = Router();
 
-router.post("/register", (req, res) => userController.createUser(req, res));
-router.post("/login", (req, res) => userController.loginUser(req, res));
+router.post("/register", userController.createUser);
+router.post("/login", userController.loginUser);
+router.put(
+  "/update",
+  authorizedMiddleware,
+  uploads.single("profileImage"),
+  userController.updateUser,
+);
 
 export { router as userRouter };

@@ -15,3 +15,7 @@ export const LoginUserDTO = UserSchema.pick({
   password: true,
 });
 export type LoginUserDTO = z.infer<typeof LoginUserDTO>;
+
+export const UpdateUserDTO = UserSchema.partial();
+
+export type UpdateUserDTO = z.infer<typeof UpdateUserDTO>;

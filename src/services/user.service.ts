@@ -1,5 +1,5 @@
 import { UserRepository } from "../repositories/user.repository";
-import { CreateUserDTO, LoginUserDTO } from "../dtos/auth.dto";
+import { CreateUserDTO, LoginUserDTO, UpdateUserDTO } from "../dtos/auth.dto";
 import { HttpException } from "../exceptions/http-exception";
 import bycrypt from "bcryptjs"; // to hash password
 
@@ -55,5 +55,32 @@ export class UserService {
       { expiresIn: "30d" },
     );
     return { user, token };
+  }
+  async updateUser(id: string, updateData: UpdateUserDTO) {
+    const user = await userRepository.findById(id);
+    if (!user) {
+      throw new HttpException(404, "User not found");
+    }
+    if (updateData.email && updateData.email !== user.email) {
+      const existingUserByEmail = await userRepository.findByEmail(
+        updateData.email,
+      );
+      if (existingUserByEmail) {
+        throw new HttpException(400, "Email already exists");
+      }
+    }
+    if (updateData.phoneNumber && updateData.phoneNumber !== user.phoneNumber) {
+      const existingUserByUsername = await userRepository.findByNumber(
+        updateData.phoneNumber,
+      );
+      if (existingUserByUsername) {
+        throw new HttpException(400, "Number already exists");
+      }
+    }
+    if (updateData.password) {
+      updateData.password = await bycrypt.hash(updateData.password, 10);
+    }
+    const updatedUser = await userRepository.update(id, updateData);
+    return updatedUser;
   }
 }
