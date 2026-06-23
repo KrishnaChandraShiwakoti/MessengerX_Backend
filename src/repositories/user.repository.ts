@@ -8,6 +8,7 @@ export interface IUserRepository {
   findAll(): Promise<IUser[]>;
   update(id: string, user: Partial<IUser>): Promise<IUser | null>;
   delete(id: string): Promise<boolean>;
+  changePassword(id: string, newPassword: string): Promise<IUser | null>;
 }
 
 export class UserRepository implements IUserRepository {
@@ -38,5 +39,13 @@ export class UserRepository implements IUserRepository {
   async delete(id: string): Promise<boolean> {
     const deletedUser = await User.findByIdAndDelete(id);
     return !!deletedUser; // return true if deleted, false if not found
+  }
+  async changePassword(id: string, newPassword: string): Promise<IUser | null> {
+    const updatedUser = await User.findByIdAndUpdate(
+      id,
+      { password: newPassword },
+      { new: true },
+    );
+    return updatedUser;
   }
 }

@@ -1,7 +1,12 @@
 import { UserService } from "../services/user.service";
 import { HttpException } from "../exceptions/http-exception";
 import { z } from "zod";
-import { CreateUserDTO, LoginUserDTO, UpdateUserDTO } from "../dtos/auth.dto";
+import {
+  ChangePasswordDTO,
+  CreateUserDTO,
+  LoginUserDTO,
+  UpdateUserDTO,
+} from "../dtos/auth.dto";
 import { ApiResponseHelper } from "../utils/api-response";
 import { Request, Response } from "express";
 
@@ -79,6 +84,31 @@ export class UserController {
         user,
         200,
         "User details fetched successfully",
+      );
+    } catch (error: Error | any | unknown) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Internal Server Error",
+        error.status || 500,
+      );
+    }
+  }
+  async changePassword(req: Request, res: Response) {
+    try {
+      const userId = req.user?._id;
+      const parseResult = ChangePasswordDTO.safeParse(req.body);
+      if (!parseResult.success) {
+        throw new HttpException(400, z.prettifyError(parseResult.error));
+      }
+      const updatedUser = await userService.changePassword(
+        userId,
+        parseResult.data,
+      );
+      return ApiResponseHelper.success(
+        res,
+        updatedUser,
+        200,
+        "Password changed",
       );
     } catch (error: Error | any | unknown) {
       return ApiResponseHelper.error(

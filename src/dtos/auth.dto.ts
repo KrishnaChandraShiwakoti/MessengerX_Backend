@@ -17,5 +17,11 @@ export const LoginUserDTO = UserSchema.pick({
 export type LoginUserDTO = z.infer<typeof LoginUserDTO>;
 
 export const UpdateUserDTO = UserSchema.partial();
+export const ChangePasswordDTO = z.object({
+  oldPassword: z.string().min(6, "Old password must be at least 6 characters"),
+  newPassword: z.string().min(6, "New password must be at least 6 characters"),
+});
+
+export type ChangePasswordDTO = z.infer<typeof ChangePasswordDTO>;
 
 export type UpdateUserDTO = z.infer<typeof UpdateUserDTO>;

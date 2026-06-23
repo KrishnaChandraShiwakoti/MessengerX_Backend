@@ -1,5 +1,10 @@
 import { UserRepository } from "../repositories/user.repository";
-import { CreateUserDTO, LoginUserDTO, UpdateUserDTO } from "../dtos/auth.dto";
+import {
+  ChangePasswordDTO,
+  CreateUserDTO,
+  LoginUserDTO,
+  UpdateUserDTO,
+} from "../dtos/auth.dto";
 import { HttpException } from "../exceptions/http-exception";
 import bycrypt from "bcryptjs"; // to hash password
 
@@ -81,6 +86,23 @@ export class UserService {
       updateData.password = await bycrypt.hash(updateData.password, 10);
     }
     const updatedUser = await userRepository.update(id, updateData);
+    return updatedUser;
+  }
+  async changePassword(id: string, passwordData: ChangePasswordDTO) {
+    const user = await userRepository.findById(id);
+    if (!user) {
+      throw new HttpException(404, "User not found");
+    }
+    //compare if old password match
+    const isPasswordValid = await bycrypt.compare(
+      passwordData.oldPassword,
+      user.password,
+    );
+    if (!isPasswordValid) {
+      throw new HttpException(400, "Invalid old password");
+    }
+    const hashedPassword = await bycrypt.hash(passwordData.newPassword, 10);
+    const updatedUser = await userRepository.changePassword(id, hashedPassword);
     return updatedUser;
   }
 }

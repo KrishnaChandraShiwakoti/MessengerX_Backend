@@ -15,5 +15,10 @@ router.put(
   uploads.single("profileImage"),
   userController.updateUser,
 );
+router.put(
+  "/change-password",
+  authorizedMiddleware,
+  userController.changePassword,
+);
 
 export { router as userRouter };
