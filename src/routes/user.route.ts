@@ -8,6 +8,7 @@ const router = Router();
 
 router.post("/register", userController.createUser);
 router.post("/login", userController.loginUser);
+router.get("/whoami", authorizedMiddleware, userController.whoami);
 router.put(
   "/update",
   authorizedMiddleware,

@@ -4,6 +4,7 @@ import cors from "cors";
 import { HttpException } from "./exceptions/http-exception";
 import { ApiResponseHelper } from "./utils/api-response";
 import { userRouter } from "./routes/user.route";
+import path from "path";
 const app: Application = express();
 let corsOption = {
   origin: ["*"], //all  servers
@@ -13,6 +14,7 @@ app.use(cors(corsOption));
 app.use(express.json()); //use json as request
 app.use(express.urlencoded({ extended: true })); //use form-urlencoded as request
 
+app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 app.use("/api/v1/users", userRouter);
 
 app.use((req: Request, res: Response) => {

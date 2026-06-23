@@ -56,7 +56,7 @@ export class UserController {
       }
       const updateData = {
         ...parseResult.data,
-        ...(filename && { imageUrl: "/uploads/" + filename }),
+        ...(filename && { profilePicture: "/uploads/" + filename }),
       };
       const updatedUser = await userService.updateUser(userId, updateData);
       return ApiResponseHelper.success(res, updatedUser, 200, "User updated");
@@ -65,6 +65,26 @@ export class UserController {
         res,
         e?.message || "Failed to update user",
         e.status || 500,
+      );
+    }
+  }
+  async whoami(req: Request, res: Response) {
+    try {
+      const user = req.user;
+      if (!user) {
+        return ApiResponseHelper.error(res, "User not found", 404);
+      }
+      return ApiResponseHelper.success(
+        res,
+        user,
+        200,
+        "User details fetched successfully",
+      );
+    } catch (error: Error | any | unknown) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Internal Server Error",
+        error.status || 500,
       );
     }
   }
