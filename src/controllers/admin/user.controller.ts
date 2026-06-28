@@ -61,4 +61,21 @@ export class AdminUserController {
       });
     }
   }
+  async updateUser(req: any, res: any) {
+    try {
+      const id = req.params.id;
+      const userData = req.body;
+      const updatedUser = await userService.updateUser(id, userData);
+      return res.status(200).json({
+        success: true,
+        message: "User updated successfully",
+        data: updatedUser,
+      });
+    } catch (e: Error | unknown | any) {
+      return res.status(e?.status || 500).json({
+        success: false,
+        message: e?.message || "Failed to update user",
+      });
+    }
+  }
 }

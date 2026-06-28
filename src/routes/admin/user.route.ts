@@ -13,5 +13,6 @@ router.use(authorizedMiddleware, adminMiddleware);
 router.get("/", adminUserController.getAllUsers);
 router.post("/", adminUserController.createUser);
 router.get("/:id", adminUserController.viewUser);
+router.put("/:id", adminUserController.updateUser);
 
 export { router as adminRouter };
