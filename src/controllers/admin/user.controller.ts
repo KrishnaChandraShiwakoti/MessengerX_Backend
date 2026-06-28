@@ -78,4 +78,19 @@ export class AdminUserController {
       });
     }
   }
+  async deleteUser(req: any, res: any) {
+    try {
+      const id = req.params.id;
+      await userService.deleteUser(id);
+      return res.status(200).json({
+        success: true,
+        message: "User deleted successfully",
+      });
+    } catch (e: Error | unknown | any) {
+      return res.status(e?.status || 500).json({
+        success: false,
+        message: e?.message || "Failed to delete user",
+      });
+    }
+  }
 }

@@ -14,5 +14,6 @@ router.get("/", adminUserController.getAllUsers);
 router.post("/", adminUserController.createUser);
 router.get("/:id", adminUserController.viewUser);
 router.put("/:id", adminUserController.updateUser);
+router.delete("/:id", adminUserController.deleteUser);
 
 export { router as adminRouter };
