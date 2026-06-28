@@ -44,4 +44,21 @@ export class AdminUserController {
       });
     }
   }
+  async viewUser(req: any, res: any) {
+    try {
+      //:id
+      const id = req.params.id;
+      const user = await userService.viewUser(id);
+      return res.status(200).json({
+        success: true,
+        message: "User retrieved successfully",
+        data: user,
+      });
+    } catch (e: Error | unknown | any) {
+      return res.status(e?.status || 500).json({
+        success: false,
+        message: e?.message || "Failed to retrieve user",
+      });
+    }
+  }
 }
