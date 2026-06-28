@@ -4,6 +4,7 @@ import cors from "cors";
 import { HttpException } from "./exceptions/http-exception";
 import { ApiResponseHelper } from "./utils/api-response";
 import { userRouter } from "./routes/user.route";
+import { adminRouter } from "./routes/admin/user.route";
 import path from "path";
 const app: Application = express();
 let corsOption = {
@@ -16,7 +17,7 @@ app.use(express.urlencoded({ extended: true })); //use form-urlencoded as reques
 
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 app.use("/api/v1/users", userRouter);
-
+app.use("/api/v1/admin", adminRouter);
 app.use((req: Request, res: Response) => {
   return res.status(404).json({ message: "Route not found" });
 });

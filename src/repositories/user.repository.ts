@@ -10,7 +10,11 @@ export interface IUserRepository {
   delete(id: string): Promise<boolean>;
   changePassword(id: string, newPassword: string): Promise<IUser | null>;
   //admin user manipulate
-  findAllUsers(): Promise<IUser[]>;
+  findAllUsers(
+    page?: number,
+    limit?: number,
+    search?: string,
+  ): Promise<{ data: IUser[]; total: number } | null>;
   editUser(id: string, user: Partial<IUser>): Promise<IUser | null>;
   deleteUser(id: string): Promise<boolean>;
   viewUser(id: string): Promise<IUser | null>;
@@ -53,9 +57,23 @@ export class UserRepository implements IUserRepository {
     );
     return updatedUser;
   }
-  async findAllUsers(): Promise<IUser[]> {
-    const users = await User.find();
-    return users;
+  async findAllUsers(
+    page?: number,
+    limit?: number,
+    search?: string,
+  ): Promise<{ data: IUser[]; total: number } | null> {
+    const query: any = {};
+    if (search) {
+      query.$or = [
+        { fullName: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+      ];
+    }
+    const total = await User.countDocuments(query);
+    const data = await User.find(query)
+      .skip((page - 1) * limit)
+      .limit(limit);
+    return { data, total };
   }
   async editUser(id: string, user: Partial<IUser>): Promise<IUser | null> {
     const updatedUser = await User.findByIdAndUpdate(id, user, { new: true });

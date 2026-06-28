@@ -16,7 +16,7 @@ const userRepository = new UserRepository();
 
 export class UserService {
   async createUser(userData: CreateUserDTO) {
-    // Check if phone number or email already exists
+    // Check if phone string or email already exists
     const existingUserByNumber = await userRepository.findByNumber(
       userData.phoneNumber as string,
     );
@@ -105,12 +105,23 @@ export class UserService {
     const updatedUser = await userRepository.changePassword(id, hashedPassword);
     return updatedUser;
   }
-  async getAllUsers() {
-    const users = await userRepository.findAllUsers();
-    if (!users || users.length === 0) {
-      throw new HttpException(404, "No users found");
-    }
-    return users;
+  async getAllUsers(page?: string, limit?: string, search?: string) {
+    const currentPage = page && parseInt(page) > 0 ? parseInt(page) : 1;
+    const currentLimit = limit && parseInt(limit) > 0 ? parseInt(limit) : 10;
+    const currentSearch = search && search.trim() !== "" ? search : undefined;
+    const { data, total } = await userRepository.findAllUsers(
+      currentPage,
+      currentLimit,
+      currentSearch,
+    );
+    const totalPages = Math.ceil(total / currentLimit);
+    const pagination = {
+      page: currentPage,
+      limit: currentLimit,
+      totalPages: totalPages,
+      total: total,
+    };
+    return { data, pagination };
   }
   async editUser(id: string, updateData: UpdateUserDTO) {
     const user = await userRepository.findById(id);
