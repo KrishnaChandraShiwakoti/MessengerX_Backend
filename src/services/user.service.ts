@@ -93,16 +93,46 @@ export class UserService {
     if (!user) {
       throw new HttpException(404, "User not found");
     }
-    //compare if old password match
+    //compare if current password match
     const isPasswordValid = await bycrypt.compare(
-      passwordData.oldPassword,
+      passwordData.currentPassword,
       user.password,
     );
     if (!isPasswordValid) {
-      throw new HttpException(400, "Invalid old password");
+      throw new HttpException(400, "Invalid current password");
     }
     const hashedPassword = await bycrypt.hash(passwordData.newPassword, 10);
     const updatedUser = await userRepository.changePassword(id, hashedPassword);
     return updatedUser;
+  }
+  async getAllUsers() {
+    const users = await userRepository.findAllUsers();
+    if (!users || users.length === 0) {
+      throw new HttpException(404, "No users found");
+    }
+    return users;
+  }
+  async editUser(id: string, updateData: UpdateUserDTO) {
+    const user = await userRepository.findById(id);
+    if (!user) {
+      throw new HttpException(404, "User not found");
+    }
+    const updatedUser = await userRepository.editUser(id, updateData);
+    return updatedUser;
+  }
+  async viewUser(id: string) {
+    const user = await userRepository.viewUser(id);
+    if (!user) {
+      throw new HttpException(404, "User not found");
+    }
+    return user;
+  }
+  async deleteUser(id: string) {
+    const user = await userRepository.findById(id);
+    if (!user) {
+      throw new HttpException(404, "User not found");
+    }
+    const deletedUser = await userRepository.deleteUser(id);
+    return deletedUser;
   }
 }
