@@ -17,7 +17,7 @@ app.use(express.urlencoded({ extended: true })); //use form-urlencoded as reques
 
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 app.use("/api/v1/users", userRouter);
-app.use("/api/v1/admin", adminRouter);
+app.use("/api/v1/admin/users", adminRouter);
 app.use((req: Request, res: Response) => {
   return res.status(404).json({ message: "Route not found" });
 });

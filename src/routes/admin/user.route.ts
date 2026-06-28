@@ -10,6 +10,7 @@ const adminUserController = new AdminUserController();
 
 router.use(authorizedMiddleware, adminMiddleware);
 
-router.get("/users", adminUserController.getAllUsers);
+router.get("/", adminUserController.getAllUsers);
+router.post("/", adminUserController.createUser);
 
 export { router as adminRouter };

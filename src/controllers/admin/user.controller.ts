@@ -28,4 +28,20 @@ export class AdminUserController {
       });
     }
   }
+  async createUser(req: any, res: any) {
+    try {
+      const userData = req.body;
+      const newUser = await userService.createUser(userData);
+      return res.status(201).json({
+        success: true,
+        message: "User created successfully",
+        data: newUser,
+      });
+    } catch (e: Error | unknown | any) {
+      return res.status(e?.status || 500).json({
+        success: false,
+        message: e?.message || "Failed to create user",
+      });
+    }
+  }
 }
