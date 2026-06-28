@@ -10,6 +10,7 @@ export const UserSchema = z.object({
   profilePicture: z.string().optional(),
   status: z.enum(["online", "offline"]).default("online"),
   lastSeen: z.date().default(new Date()),
+  role: z.enum(["user", "admin"]).default("user"),
 });
 
 export type UserType = z.infer<typeof UserSchema>;
