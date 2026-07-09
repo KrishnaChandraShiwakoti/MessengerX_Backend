@@ -11,6 +11,7 @@ export const UserSchema = z.object({
   status: z.enum(["online", "offline"]).default("online"),
   lastSeen: z.date().default(new Date()),
   role: z.enum(["user", "admin"]).default("user"),
+  publicKey: z.string().optional(), // E2EE identity public key (X25519); private key never sent to server
 });
 
 export type UserType = z.infer<typeof UserSchema>;

@@ -15,6 +15,7 @@ const UserModalSchema: Schema = new Schema<IUser>({
   status: { type: String, enum: ["online", "offline"], default: "online" },
   lastSeen: { type: Date, default: new Date() },
   role: { type: String, enum: ["user", "admin"], default: "user" },
+  publicKey: { type: String, optional: true },
 });
 
 export default mongoose.model<IUser>("User", UserModalSchema);
