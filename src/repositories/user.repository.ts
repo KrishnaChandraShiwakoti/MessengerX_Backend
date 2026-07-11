@@ -18,6 +18,7 @@ export interface IUserRepository {
   editUser(id: string, user: Partial<IUser>): Promise<IUser | null>;
   deleteUser(id: string): Promise<boolean>;
   viewUser(id: string): Promise<IUser | null>;
+  searchUsers(query: string, excludeUserId: string): Promise<IUser[]>;
 }
 
 export class UserRepository implements IUserRepository {
@@ -86,5 +87,18 @@ export class UserRepository implements IUserRepository {
   async viewUser(id: string): Promise<IUser | null> {
     const foundUser = await User.findById(id);
     return foundUser;
+  }
+  async searchUsers(query: string, excludeUserId: string): Promise<IUser[]> {
+    const users = await User.find({
+      _id: { $ne: excludeUserId },
+      $or: [
+        { fullName: { $regex: query, $options: "i" } },
+        { email: { $regex: query, $options: "i" } },
+        { phoneNumber: { $regex: query, $options: "i" } },
+      ],
+    })
+      .select("-password")
+      .limit(20);
+    return users;
   }
 }

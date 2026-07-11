@@ -93,6 +93,20 @@ export class UserController {
       );
     }
   }
+  async searchUsers(req: Request, res: Response) {
+    try {
+      const userId = req.user?._id;
+      const query = req.query.query as string;
+      const users = await userService.searchUsers(userId, query);
+      return ApiResponseHelper.success(res, users, 200, "Users found");
+    } catch (e: Error | unknown | any) {
+      return ApiResponseHelper.error(
+        res,
+        e?.message || "Failed to search users",
+        e?.status || 500,
+      );
+    }
+  }
   async changePassword(req: Request, res: Response) {
     try {
       const userId = req.user?._id;

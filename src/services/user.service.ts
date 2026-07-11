@@ -146,4 +146,14 @@ export class UserService {
     const deletedUser = await userRepository.deleteUser(id);
     return deletedUser;
   }
+  async searchUsers(userId: string, query: string) {
+    if (!query || query.trim().length < 2) {
+      throw new HttpException(
+        400,
+        "Search query must be at least 2 characters",
+      );
+    }
+    const users = await userRepository.searchUsers(query.trim(), userId);
+    return users;
+  }
 }
