@@ -1,6 +1,8 @@
+import http from "http";
 import app from "./src/app";
 import { PORT as SERVER_PORT } from "./src/config/constant";
 import { connectToMongoDB } from "./src/database/mongodb";
+import { initSocketIO } from "./src/sockets/io";
 
 connectToMongoDB()
   .then(() => {
@@ -12,6 +14,9 @@ connectToMongoDB()
   });
 // if same name imported use alias "as"
 
-app.listen(SERVER_PORT, () => {
+const httpServer = http.createServer(app);
+initSocketIO(httpServer);
+
+httpServer.listen(SERVER_PORT, () => {
   console.log(`server is running : ${SERVER_PORT}`);
 });

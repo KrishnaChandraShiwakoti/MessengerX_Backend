@@ -22,7 +22,7 @@ export interface IMessageRepository {
 export class MessageRepository implements IMessageRepository {
   async create(message: Partial<IMessage>): Promise<IMessage> {
     const createdMessage = await Message.create(message);
-    return createdMessage;
+    return createdMessage.populate("sender", "fullName profilePicture publicKey");
   }
   async findById(id: string): Promise<IMessage | null> {
     const foundMessage = await Message.findById(id);

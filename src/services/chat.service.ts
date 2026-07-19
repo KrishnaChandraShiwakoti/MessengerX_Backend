@@ -9,6 +9,12 @@ import {
   RemoveGroupMemberDTO,
 } from "../dtos/chat.dto";
 import { IChat } from "../models/chat.model";
+import { getIO, userRoom, chatRoom } from "../sockets/io";
+import {
+  emitChatNew,
+  emitChatUpdated,
+  emitChatRemoved,
+} from "../sockets/events";
 
 const chatRepository = new ChatRepository();
 const messageRepository = new MessageRepository();
@@ -41,6 +47,7 @@ export class ChatService {
       admins: [] as any,
       createdBy: userId as any,
     });
+    emitChatNew(createdChat);
     return createdChat;
   }
 
@@ -55,6 +62,7 @@ export class ChatService {
       admins: [userId] as any,
       createdBy: userId as any,
     });
+    emitChatNew(createdChat);
     return createdChat;
   }
 
@@ -91,6 +99,9 @@ export class ChatService {
   ) {
     const chat = await this.getGroupChatForAdmin(userId, chatId);
     const updatedChat = await chatRepository.update(chatId, dto);
+    if (updatedChat) {
+      emitChatUpdated(updatedChat);
+    }
     return updatedChat;
   }
 
@@ -101,6 +112,13 @@ export class ChatService {
   ) {
     await this.getGroupChatForAdmin(userId, chatId);
     const updatedChat = await chatRepository.addMembers(chatId, dto.members);
+    if (updatedChat) {
+      dto.members.forEach((memberId) => {
+        getIO().in(userRoom(memberId)).socketsJoin(chatRoom(chatId));
+      });
+      emitChatNew(updatedChat, dto.members);
+      emitChatUpdated(updatedChat);
+    }
     return updatedChat;
   }
 
@@ -117,6 +135,11 @@ export class ChatService {
       chatId,
       dto.memberId,
     );
+    if (updatedChat) {
+      emitChatUpdated(updatedChat);
+      getIO().in(userRoom(dto.memberId)).socketsLeave(chatRoom(chatId));
+      emitChatRemoved(dto.memberId, chatId);
+    }
     return updatedChat;
   }
 
@@ -132,6 +155,11 @@ export class ChatService {
       throw new HttpException(403, "You are not a member of this chat");
     }
     const updatedChat = await chatRepository.removeMember(chatId, userId);
+    if (updatedChat) {
+      emitChatUpdated(updatedChat);
+      getIO().in(userRoom(userId)).socketsLeave(chatRoom(chatId));
+      emitChatRemoved(userId, chatId);
+    }
     return updatedChat;
   }
 

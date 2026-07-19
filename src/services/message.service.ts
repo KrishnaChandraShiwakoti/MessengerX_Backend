@@ -2,6 +2,11 @@ import { MessageRepository } from "../repositories/message.repository";
 import { ChatRepository } from "../repositories/chat.repository";
 import { HttpException } from "../exceptions/http-exception";
 import { SendMessageDTO, MarkAsReadDTO } from "../dtos/message.dto";
+import {
+  emitMessageNew,
+  emitMessageRead,
+  emitMessageDeleted,
+} from "../sockets/events";
 
 const messageRepository = new MessageRepository();
 const chatRepository = new ChatRepository();
@@ -29,6 +34,7 @@ export class MessageService {
       ...dto,
       sender: userId,
     } as any);
+    emitMessageNew(createdMessage);
     return createdMessage;
   }
 
@@ -55,6 +61,11 @@ export class MessageService {
   async markAsRead(userId: string, dto: MarkAsReadDTO) {
     await assertMember(dto.chatId, userId);
     await messageRepository.markAsRead(dto.messageIds, userId);
+    emitMessageRead({
+      chatId: dto.chatId,
+      messageIds: dto.messageIds,
+      userId,
+    });
   }
 
   async deleteMessage(userId: string, messageId: string, forEveryone: boolean) {
@@ -62,7 +73,8 @@ export class MessageService {
     if (!message) {
       throw new HttpException(404, "Message not found");
     }
-    await assertMember(message.chatId.toString(), userId);
+    const chatId = message.chatId.toString();
+    await assertMember(chatId, userId);
     if (forEveryone) {
       if (message.sender.toString() !== userId.toString()) {
         throw new HttpException(
@@ -71,8 +83,10 @@ export class MessageService {
         );
       }
       await messageRepository.deleteForEveryone(messageId);
+      emitMessageDeleted({ messageId, chatId, forEveryone, userId });
       return;
     }
     await messageRepository.softDeleteForUser(messageId, userId);
+    emitMessageDeleted({ messageId, chatId, forEveryone, userId });
   }
 }
