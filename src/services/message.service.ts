@@ -2,6 +2,7 @@ import { MessageRepository } from "../repositories/message.repository";
 import { ChatRepository } from "../repositories/chat.repository";
 import { HttpException } from "../exceptions/http-exception";
 import { SendMessageDTO, MarkAsReadDTO } from "../dtos/message.dto";
+import { IMessage } from "../models/message.model";
 import {
   emitMessageNew,
   emitMessageRead,
@@ -56,6 +57,52 @@ export class MessageService {
       total,
     };
     return { data, pagination };
+  }
+
+  async getCallHistory(userId: string, page?: string, limit?: string) {
+    const currentPage = page && parseInt(page) > 0 ? parseInt(page) : 1;
+    const currentLimit = limit && parseInt(limit) > 0 ? parseInt(limit) : 20;
+    const { data, total } = await messageRepository.findCallsForUser(
+      userId,
+      currentPage,
+      currentLimit,
+    );
+    const totalPages = Math.ceil(total / currentLimit);
+    const pagination = {
+      page: currentPage,
+      limit: currentLimit,
+      totalPages,
+      total,
+    };
+    const calls = data.map((message) => this.toCallHistoryEntry(message, userId));
+    return { data: calls, pagination };
+  }
+
+  // `chatId` is populated (with its `members` populated in turn) by
+  // findCallsForUser specifically so this can resolve a display name/avatar
+  // without a second round-trip: the "other" member for a direct chat, or
+  // the group's own name/icon.
+  private toCallHistoryEntry(message: IMessage, userId: string) {
+    const chat = message.chatId as any;
+    const isGroup = chat?.type === "group";
+    const peer = !isGroup
+      ? (chat?.members ?? []).find(
+          (m: any) => m._id.toString() !== userId.toString(),
+        )
+      : null;
+    return {
+      id: message._id,
+      chatId: chat?._id,
+      isGroup,
+      chatName: isGroup ? chat?.name : peer?.fullName,
+      chatAvatar: isGroup ? chat?.groupIcon : peer?.profilePicture,
+      peerId: peer?._id,
+      isOutgoing: message.sender.toString() === userId.toString(),
+      callType: message.call?.callType,
+      status: message.call?.status,
+      durationSec: message.call?.durationSec,
+      createdAt: (message as any).createdAt,
+    };
   }
 
   async markAsRead(userId: string, dto: MarkAsReadDTO) {

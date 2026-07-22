@@ -14,10 +14,18 @@ export const SendMessageDTO = MessageSchema.omit({
   deletedFor: true,
   edited: true,
   editedAt: true,
-}).refine((data) => !!data.content || !!data.attachment, {
-  message: "Message must include text content or an attachment",
-  path: ["content"],
-});
+})
+  .refine((data) => !!data.content || !!data.attachment, {
+    message: "Message must include text content or an attachment",
+    path: ["content"],
+  })
+  // Call-log messages are written server-side only, from
+  // src/sockets/call-signaling.ts directly via MessageRepository.create -
+  // never through this client-facing endpoint.
+  .refine((data) => data.type !== "call", {
+    message: "Call messages cannot be created via this endpoint",
+    path: ["type"],
+  });
 export type SendMessageDTO = z.infer<typeof SendMessageDTO>;
 
 // Batch mark-as-read for a chat (mirrors "opened chat" read receipt flush).

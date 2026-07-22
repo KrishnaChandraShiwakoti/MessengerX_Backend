@@ -46,18 +46,44 @@ const ReceiptModelSchema = new Schema(
   { _id: false },
 );
 
+const CallLogModelSchema = new Schema(
+  {
+    callType: { type: String, enum: ["audio", "video"], required: true },
+    status: {
+      type: String,
+      enum: [
+        "ringing",
+        "completed",
+        "missed",
+        "declined",
+        "cancelled",
+        "no_answer",
+      ],
+      required: true,
+    },
+    durationSec: { type: Number, optional: true },
+  },
+  { _id: false },
+);
+
 const MessageModelSchema: Schema = new Schema<IMessage>(
   {
     chatId: { type: Schema.Types.ObjectId, ref: "Chat", required: true },
     sender: { type: Schema.Types.ObjectId, ref: "User", required: true },
     type: {
       type: String,
-      enum: ["text", "image", "video", "audio", "file"],
+      enum: ["text", "image", "video", "audio", "file", "call"],
       default: "text",
     },
     content: { type: EncryptedPayloadModelSchema, optional: true },
     attachment: { type: AttachmentModelSchema, optional: true },
-    keys: { type: [MessageKeyModelSchema], required: true },
+    call: { type: CallLogModelSchema, optional: true },
+    algo: { type: String, default: "box.v1" },
+    // Call-log messages carry no E2E-wrapped keys (nothing to decrypt);
+    // real client-sent messages are still gated by SendMessageDTO's
+    // `.min(1)`, so this relaxation only permits the server-internal
+    // call-log write path, not client-facing messages.
+    keys: { type: [MessageKeyModelSchema], required: false, default: [] },
     replyTo: { type: Schema.Types.ObjectId, ref: "Message" },
     deliveredTo: { type: [ReceiptModelSchema], default: [] },
     readBy: { type: [ReceiptModelSchema], default: [] },

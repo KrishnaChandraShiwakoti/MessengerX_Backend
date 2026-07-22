@@ -61,6 +61,31 @@ export class MessageController {
     }
   }
 
+  async getCallHistory(req: Request, res: Response) {
+    try {
+      const userId = req.user?._id;
+      const { page, limit }: QueryParams = req.query;
+      const { data, pagination } = await messageService.getCallHistory(
+        userId,
+        page,
+        limit,
+      );
+      return ApiResponseHelper.success(
+        res,
+        data,
+        200,
+        "Call history retrieved",
+        pagination,
+      );
+    } catch (e: Error | unknown | any) {
+      return ApiResponseHelper.error(
+        res,
+        e?.message || "Failed to retrieve call history",
+        e?.status || 500,
+      );
+    }
+  }
+
   async markAsRead(req: Request, res: Response) {
     try {
       const userId = req.user?._id;

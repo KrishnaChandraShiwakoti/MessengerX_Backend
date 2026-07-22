@@ -7,6 +7,8 @@ import { userRouter } from "./routes/user.route";
 import { adminRouter } from "./routes/admin/user.route";
 import { chatRouter } from "./routes/chat.route";
 import { messageRouter } from "./routes/message.route";
+import { configRouter } from "./routes/config.route";
+import { aiRouter } from "./routes/ai.route";
 import path from "path";
 const app: Application = express();
 let corsOption = {
@@ -22,6 +24,8 @@ app.use("/api/v1/users", userRouter);
 app.use("/api/v1/admin/users", adminRouter);
 app.use("/api/v1/chats", chatRouter);
 app.use("/api/v1/messages", messageRouter);
+app.use("/api/v1/config", configRouter);
+app.use("/api/v1/ai", aiRouter);
 app.use((req: Request, res: Response) => {
   return res.status(404).json({ message: "Route not found" });
 });
