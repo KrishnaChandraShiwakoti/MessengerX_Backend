@@ -1,0 +1,4 @@
+◇ injected env (3) from .env // tip: ⌘ suppress logs { quiet: true }
+server is running : 8088
+Connected to MongoDB
+MongoDB connection established, starting server...
