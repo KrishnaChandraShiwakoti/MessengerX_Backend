@@ -21,6 +21,16 @@ export const emitMessageNew = (message: IMessage) => {
   getIO().to(chatRoom(message.chatId.toString())).emit("message:new", message);
 };
 
+// A previously-created message mutated in place (currently: a call-log
+// entry moving from "ringing" to its terminal status) - distinct from
+// message:new so a real-time listener can upsert-by-id instead of
+// appending a duplicate bubble.
+export const emitMessageUpdated = (message: IMessage) => {
+  getIO()
+    .to(chatRoom(message.chatId.toString()))
+    .emit("message:updated", message);
+};
+
 export const emitMessageRead = (payload: {
   chatId: string;
   messageIds: string[];

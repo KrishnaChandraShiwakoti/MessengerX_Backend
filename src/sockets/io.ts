@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { SECRET_KEY } from "../config/constant";
 import { UserRepository } from "../repositories/user.repository";
 import { ChatRepository } from "../repositories/chat.repository";
+import { registerCallHandlers } from "./call-signaling";
 
 const userRepository = new UserRepository();
 const chatRepository = new ChatRepository();
@@ -17,6 +18,12 @@ const connectionCounts = new Map<string, number>();
 
 export const userRoom = (userId: string) => `user:${userId}`;
 export const chatRoom = (chatId: string) => `chat:${chatId}`;
+
+// Whether this user currently has at least one live socket connection -
+// reused by call-signaling.ts to reject an invite immediately when the
+// callee isn't reachable, instead of ringing into the void.
+export const isUserOnline = (userId: string): boolean =>
+  (connectionCounts.get(userId) ?? 0) > 0;
 
 export const getIO = (): SocketIOServer => {
   if (!io) {
@@ -97,6 +104,8 @@ export const initSocketIO = (httpServer: HttpServer): SocketIOServer => {
         connectionCounts.set(userId, nextCount);
       }
     });
+
+    registerCallHandlers(getIO(), socket);
   });
 
   return io;

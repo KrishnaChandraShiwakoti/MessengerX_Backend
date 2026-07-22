@@ -40,12 +40,38 @@ export const ReceiptSchema = z.object({
 });
 export type ReceiptType = z.infer<typeof ReceiptSchema>;
 
+// A "call" message has no encrypted content - it's a server-written log
+// entry (see src/sockets/call-signaling.ts) recording how a 1:1 call
+// ended, rendered inline in the chat thread like a normal message.
+export const CallLogSchema = z.object({
+  callType: z.enum(["audio", "video"]),
+  status: z.enum([
+    "ringing",
+    "completed",
+    "missed",
+    "declined",
+    "cancelled",
+    "no_answer",
+  ]),
+  durationSec: z.number().optional(),
+});
+export type CallLogType = z.infer<typeof CallLogSchema>;
+
 export const MessageSchema = z.object({
   chatId: objectId(),
   sender: objectId(),
-  type: z.enum(["text", "image", "video", "audio", "file"]).default("text"),
+  type: z
+    .enum(["text", "image", "video", "audio", "file", "call"])
+    .default("text"),
   content: EncryptedPayloadSchema.optional(),
   attachment: AttachmentSchema.optional(),
+  call: CallLogSchema.optional(),
+  // Identifies the encryption scheme used for `content`/`keys` so a future
+  // protocol change can be told apart from messages encrypted under this
+  // one (nacl.box for key-wrap + nacl.secretbox for content, both 24-byte
+  // nonces - see messenger_x/lib/crypto/e2ee.ts and the Dart port in
+  // messenger_x_flutter/lib/core/services/crypto/crypto_service.dart).
+  algo: z.string().default("box.v1"),
   keys: z.array(MessageKeySchema).min(1, {
     message: "At least one wrapped key is required to decrypt the message",
   }),
