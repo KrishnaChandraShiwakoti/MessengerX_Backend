@@ -11,6 +11,8 @@ export const SECRET_KEY = process.env.SECRET_KEY;
 export const ICE_SERVERS = process.env.ICE_SERVERS;
 
 // Server-side only - never sent to the web or Flutter clients. Requests to
-// Gemini are proxied through ai.service.ts so this key never leaves the backend.
-export const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+// the AI provider are proxied through ai.service.ts so this key never leaves the backend.
+export const AI_API_KEY = process.env.AI_API_KEY;
+export const AI_MODEL =
+  process.env.AI_MODEL || "nemotron-3-ultra-550b-a55b:free";
+export const AI_BASE_URL = process.env.AI_BASE_URL || "https://api.naga.ac/v1";
